@@ -1,0 +1,748 @@
+{
+  "datasets": [
+    {
+      "name": "cases_deaths",
+      "displayName": "COVID-19 Cases and Deaths",
+      "config": {
+        "source": "workspace.default.case_and_deaths",
+        "measures": [
+          {
+            "name": "total_confirmed_cases",
+            "expr": "SUM(`confirmed cases_counts`)"
+          },
+          {
+            "name": "total_deaths",
+            "expr": "SUM(`deaths_counts`)"
+          }
+        ],
+        "version": "1.1",
+        "comment": "Confirmed COVID-19 cases and deaths by country",
+        "dimensions": [
+          {
+            "name": "country",
+            "expr": "country"
+          },
+          {
+            "name": "reported_date",
+            "expr": "reported_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "country_population",
+      "displayName": "Country Population",
+      "config": {
+        "source": "workspace.default.population",
+        "measures": [
+          {
+            "name": "population",
+            "expr": "MAX(population)"
+          }
+        ],
+        "version": "1.1",
+        "comment": "Country population totals",
+        "dimensions": [
+          {
+            "name": "country",
+            "expr": "country"
+          }
+        ]
+      }
+    },
+    {
+      "name": "covid_testing",
+      "displayName": "COVID-19 Testing (Weekly)",
+      "config": {
+        "source": "workspace.default.testing",
+        "measures": [
+          {
+            "name": "total_new_cases",
+            "expr": "SUM(new_cases)"
+          },
+          {
+            "name": "total_tests_done",
+            "expr": "SUM(tests_done)"
+          },
+          {
+            "name": "avg_testing_rate",
+            "expr": "AVG(testing_rate)"
+          }
+        ],
+        "version": "1.1",
+        "comment": "COVID-19 weekly testing data by country",
+        "dimensions": [
+          {
+            "name": "country",
+            "expr": "country"
+          },
+          {
+            "name": "year_week",
+            "expr": "year_week"
+          },
+          {
+            "name": "week_start",
+            "expr": "start_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hosp_daily",
+      "displayName": "Hospital Occupancy (Daily)",
+      "config": {
+        "source": "workspace.default.hospitaladmissiondaily",
+        "measures": [
+          {
+            "name": "avg_hospital_occupancy",
+            "expr": "AVG(`hospital_occupancy_counts`)"
+          },
+          {
+            "name": "avg_icu_occupancy",
+            "expr": "AVG(`ICU _occupancy_counts`)"
+          }
+        ],
+        "version": "1.1",
+        "comment": "Daily hospital and ICU occupancy by country",
+        "dimensions": [
+          {
+            "name": "country",
+            "expr": "country"
+          },
+          {
+            "name": "reported_date",
+            "expr": "reported_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hosp_weekly",
+      "displayName": "Hospital Occupancy (Weekly)",
+      "config": {
+        "source": "workspace.default.hospitaladmissionweakly",
+        "measures": [
+          {
+            "name": "new_hospital_occupancy",
+            "expr": "SUM(`new hospital occupancy_counts`)"
+          },
+          {
+            "name": "new_icu_occupancy",
+            "expr": "SUM(`new ICU occupancy_counts`)"
+          }
+        ],
+        "version": "1.1",
+        "comment": "Weekly new hospital and ICU occupancy by country",
+        "dimensions": [
+          {
+            "name": "country",
+            "expr": "country"
+          },
+          {
+            "name": "reported_week_start",
+            "expr": "reported_week_start_date"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "cases_deaths_population",
+      "displayName": "Cases, Deaths & Population",
+      "layout": [
+        {
+          "widget": {
+            "name": "confirmed_cases_by_country",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cases_deaths",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "measure(total_confirmed_cases)",
+                      "expression": "MEASURE(`total_confirmed_cases`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Confirmed Cases by Country",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_confirmed_cases)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "deaths_by_country",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cases_deaths",
+                  "fields": [
+                    {
+                      "name": "measure(total_deaths)",
+                      "expression": "MEASURE(`total_deaths`)"
+                    },
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "Deaths by Country",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 1
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(total_deaths)",
+                  "displayName": "total_deaths",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "population_by_country",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "country_population",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "measure(population)",
+                      "expression": "MEASURE(`population`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Population by Country"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(population)",
+                  "displayName": "population",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "hospital_admissions",
+      "displayName": "Hospital Admissions",
+      "layout": [
+        {
+          "widget": {
+            "name": "hospital_occupancy_over_time",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "hosp_daily",
+                  "fields": [
+                    {
+                      "name": "weekly(reported_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `reported_date`)"
+                    },
+                    {
+                      "name": "measure(avg_hospital_occupancy)",
+                      "expression": "MEASURE(`avg_hospital_occupancy`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Hospital Occupancy Over Time"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(reported_date)",
+                  "displayName": "Week",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(avg_hospital_occupancy)",
+                  "displayName": "avg_hospital_occupancy",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "hospital_occupancy_by_country",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "hosp_daily",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "measure(avg_hospital_occupancy)",
+                      "expression": "MEASURE(`avg_hospital_occupancy`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Hospital Occupancy by Country"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(avg_hospital_occupancy)",
+                  "displayName": "avg_hospital_occupancy",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "new_icu_occupancy_over_time",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "hosp_weekly",
+                  "fields": [
+                    {
+                      "name": "weekly(reported_week_start)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `reported_week_start`)"
+                    },
+                    {
+                      "name": "measure(new_icu_occupancy)",
+                      "expression": "MEASURE(`new_icu_occupancy`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "New Weekly ICU Occupancy Over Time"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(reported_week_start)",
+                  "displayName": "Week",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(new_icu_occupancy)",
+                  "displayName": "new_icu_occupancy",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "ee9f3dec",
+      "displayName": "Testing",
+      "layout": [
+        {
+          "widget": {
+            "name": "new_cases_over_time",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "covid_testing",
+                  "fields": [
+                    {
+                      "name": "weekly(week_start)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `week_start`)"
+                    },
+                    {
+                      "name": "measure(total_new_cases)",
+                      "expression": "MEASURE(`total_new_cases`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "New Cases Over Time"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(week_start)",
+                  "displayName": "Week",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_new_cases)",
+                  "displayName": "total_new_cases",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "tests_by_country",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "covid_testing",
+                  "fields": [
+                    {
+                      "name": "measure(total_tests_done)",
+                      "expression": "MEASURE(`total_tests_done`)"
+                    },
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Tests Done by Country",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(total_tests_done)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "total_tests_done"
+                },
+                "color": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "testing_rate_by_country",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "covid_testing",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "measure(avg_testing_rate)",
+                      "expression": "MEASURE(`avg_testing_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Testing Rate by Country"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(avg_testing_rate)",
+                  "displayName": "avg_testing_rate",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "country",
+                  "displayName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
